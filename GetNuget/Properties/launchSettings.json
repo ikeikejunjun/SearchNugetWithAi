@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "GetNuget": {
+      "commandName": "Project"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  }
+}
