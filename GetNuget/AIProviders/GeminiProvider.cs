@@ -9,6 +9,8 @@ namespace GetNuget
     public class GeminiProvider : IAiProvider
     {
         private readonly string apiKey;
+        private readonly string model = "gemini-2.0-flash-lite"; // 利用可能なモデル名に修正
+        //private readonly string model = "gemini-2.5-pro";
         public GeminiProvider(string apiKey)
         {
             this.apiKey = apiKey;
@@ -30,9 +32,7 @@ namespace GetNuget
         private async Task<string> CallGemini(string prompt)
         {
             using var client = new HttpClient();
-            // APIキーはクエリパラメータで渡す（AI Studio仕様）
-            // 利用可能なモデル名に修正（例: gemini-pro-1.0.0）
-            var url = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key={apiKey}";
+            var url = $"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={apiKey}";
             var reqBody = new
             {
                 contents = new[] {
