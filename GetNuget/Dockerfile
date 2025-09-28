@@ -12,10 +12,10 @@ WORKDIR /app
 FROM mcr.microsoft.com/dotnet/sdk:8.0-nanoserver-1809 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["GetNuget/GetNuget.csproj", "GetNuget/"]
-RUN dotnet restore "./GetNuget/GetNuget.csproj"
+COPY ["GetNuget.csproj", "."]
+RUN dotnet restore "./GetNuget.csproj"
 COPY . .
-WORKDIR "/src/GetNuget"
+WORKDIR "/src"
 RUN dotnet build "./GetNuget.csproj" -c %BUILD_CONFIGURATION% -o /app/build
 
 # このステージは、最終ステージにコピーするサービス プロジェクトを公開するために使用されます
