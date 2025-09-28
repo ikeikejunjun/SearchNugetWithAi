@@ -12,7 +12,6 @@ namespace GetNuget
         public GeminiProvider(string apiKey)
         {
             this.apiKey = apiKey;
-            Console.WriteLine("GeminiProvider initialized. key: " + apiKey);
         }
 
         public async Task<string> ExtractKeywords(string input)
@@ -32,7 +31,8 @@ namespace GetNuget
         {
             using var client = new HttpClient();
             // APIキーはクエリパラメータで渡す（AI Studio仕様）
-            var url = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key={apiKey}";
+            // 利用可能なモデル名に修正（例: gemini-pro-1.0.0）
+            var url = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key={apiKey}";
             var reqBody = new
             {
                 contents = new[] {
