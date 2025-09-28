@@ -46,6 +46,8 @@ namespace GetNuget
             {
                 var aiProvider = AiProviderFactory.Create(providerType, openAiApiKey, openAiModel, geminiApiKey);
                 string keywords = await aiProvider.ExtractKeywords(userInput);
+                Console.WriteLine("\n--- 検索ワード ---\n");
+                Console.WriteLine(keywords);
                 string nugetResult = await SearchNugetWithApi(keywords);
                 string summary = await aiProvider.Summarize(nugetResult);
                 Console.WriteLine("\n--- 検索結果 ---\n");
@@ -67,11 +69,14 @@ namespace GetNuget
                 var node = JsonNode.Parse(json);
                 var providerStr = node?["Provider"]?.ToString() ?? "OpenAI";
                 providerType = providerStr == "Gemini" ? AiProviderType.Gemini : AiProviderType.OpenAI;
-                openAiApiKey = node?["OpenAI"]?["ApiKey"]?.ToString() ?? "";
-                openAiModel = node?["OpenAI"]?["Model"]?.ToString() ?? "gpt-3.5-turbo";
-                geminiApiKey = node?["Gemini"]?["ApiKey"]?.ToString() ?? "";
+                openAiApiKey = node?["OpenAI"]?["ApiKey"]?.ToString() ?? openAiApiKey;
+                openAiModel = node?["OpenAI"]?["Model"]?.ToString() ?? openAiModel;
+                geminiApiKey = node?["Gemini"]?["ApiKey"]?.ToString() ?? geminiApiKey;
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[エラー] 設定の読み込み中にエラーが発生しました: {ex.Message}");
+            }
         }
 
         static async Task<string> SearchNugetWithApi(string keywords)
