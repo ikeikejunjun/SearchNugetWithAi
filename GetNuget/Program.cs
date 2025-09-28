@@ -17,12 +17,31 @@ namespace GetNuget
         static async Task Main(string[] args)
         {
             LoadConfig();
-            if (args.Length == 0)
+            string userInput = "";
+            // まずコマンドライン引数を優先
+            if (args.Length > 0)
             {
-                Console.WriteLine("検索したい内容を自然文で入力してください。");
+                userInput = string.Join(" ", args);
+            }
+            else
+            {
+                // 標準入力が有効な場合のみReadLineを使う
+                try
+                {
+                    if (!Console.IsInputRedirected && Environment.UserInteractive)
+                    {
+                        Console.WriteLine("検索したい内容を自然文で入力してください。");
+                        userInput = Console.ReadLine() ?? "";
+                    }
+                }
+                catch { /* Docker等で標準入力が使えない場合 */ }
+            }
+            if (string.IsNullOrWhiteSpace(userInput))
+            {
+                Console.WriteLine("検索内容が指定されていません。コマンドライン引数で渡すか、標準入力が有効な環境で実行してください。");
                 return;
             }
-            string userInput = string.Join(" ", args);
+
             try
             {
                 var aiProvider = AiProviderFactory.Create(providerType, openAiApiKey, openAiModel, geminiApiKey);
