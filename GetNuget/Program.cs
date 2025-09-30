@@ -1,18 +1,15 @@
-﻿using System;
+﻿using Microsoft.Extensions.Configuration;
 using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
-using System.IO;
-using System.Text.Json.Nodes;
+using System.Xml.Linq;
 
 namespace GetNuget
 {
     class Program
     {
         static AiProviderType providerType = AiProviderType.Gemini;
-        static string openAiApiKey = "";
-        static string openAiModel = "gpt-3.5-turbo";
-        static string geminiApiKey = "";
+        static string apiKey = "";
+        static string model = "";
 
         static async Task Main(string[] args)
         {
@@ -44,7 +41,7 @@ namespace GetNuget
 
             try
             {
-                var aiProvider = AiProviderFactory.Create(providerType, openAiApiKey, openAiModel, geminiApiKey);
+                var aiProvider = AiProviderFactory.Create(providerType, apiKey, model);
                 string keywords = await aiProvider.ExtractKeywords(userInput);
                 Console.WriteLine("\n--- 検索ワード ---\n");
                 Console.WriteLine(keywords);
@@ -57,21 +54,23 @@ namespace GetNuget
             {
                 Console.WriteLine($"[エラー] {ex.Message}");
             }
+
+            Console.WriteLine("\n好きなキーを押して終了できます...");
+            Console.ReadLine();
         }
 
         static void LoadConfig()
         {
             try
             {
-                var configPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "appsettings.json");
-                if (!File.Exists(configPath)) return;
-                var json = File.ReadAllText(configPath);
-                var node = JsonNode.Parse(json);
-                var providerStr = node?["Provider"]?.ToString() ?? "OpenAI";
+                var configuration = new ConfigurationBuilder()
+                .SetBasePath(Directory.GetCurrentDirectory())   // appsettings.json の場所
+                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                .Build();
+                var providerStr = configuration["Provider"] ?? "OpenAI";
                 providerType = providerStr == "Gemini" ? AiProviderType.Gemini : AiProviderType.OpenAI;
-                openAiApiKey = node?["OpenAI"]?["ApiKey"]?.ToString() ?? openAiApiKey;
-                openAiModel = node?["OpenAI"]?["Model"]?.ToString() ?? openAiModel;
-                geminiApiKey = node?["Gemini"]?["ApiKey"]?.ToString() ?? geminiApiKey;
+                apiKey = configuration["ApiKey"] ?? apiKey;
+                model = configuration["Model"] ?? model;
             }
             catch (Exception ex)
             {

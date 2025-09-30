@@ -9,11 +9,14 @@ namespace GetNuget
     public class GeminiProvider : IAiProvider
     {
         private readonly string apiKey;
-        private readonly string model = "gemini-2.0-flash-lite"; // 利用可能なモデル名に修正
+        private readonly string model;
+        //private readonly string model = "gemini-2.0-flash-lite";
         //private readonly string model = "gemini-2.5-pro";
-        public GeminiProvider(string apiKey)
+
+        public GeminiProvider(string apiKey, string model)
         {
             this.apiKey = apiKey;
+            this.model = model;
         }
 
         public async Task<string> ExtractKeywords(string input)

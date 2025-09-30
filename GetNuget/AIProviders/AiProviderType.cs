@@ -8,12 +8,12 @@ namespace GetNuget
 
     public static class AiProviderFactory
     {
-        public static IAiProvider Create(AiProviderType type, string openAiApiKey, string openAiModel, string geminiApiKey)
+        public static IAiProvider Create(AiProviderType type, string apiKey, string model)
         {
             return type switch
             {
-                AiProviderType.OpenAI => new OpenAiProvider(openAiApiKey, openAiModel),
-                AiProviderType.Gemini => new GeminiProvider(geminiApiKey),
+                AiProviderType.OpenAI => new OpenAiProvider(apiKey, model),
+                AiProviderType.Gemini => new GeminiProvider(apiKey, model),
                 _ => throw new System.NotImplementedException()
             };
         }
