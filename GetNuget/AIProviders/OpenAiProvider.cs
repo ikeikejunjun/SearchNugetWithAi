@@ -18,6 +18,7 @@ namespace GetNuget
 
         public async Task<string> ExtractKeywords(string input)
         {
+            Console.WriteLine("OpenAI APIを使ってキーワードを抽出しています...");
             var prompt = $"要件の内容から、NuGetパッケージの検索に有だと考えられるキーワードを英語で2つ出力してください。\nその際、下記の制約を必ず守ってください。\n制約:\n  1. 各キーワードは英語で出力してください。\n  2. キーワード以外の情報は一切含めないでください。\n  3. キーワードはスペース区切りで出力してください。\n要件: {input}";
             return await CallOpenAI(prompt);
         }
@@ -45,7 +46,10 @@ namespace GetNuget
             var content = new StringContent(JsonSerializer.Serialize(reqBody), Encoding.UTF8, "application/json");
             var res = await client.PostAsync("https://api.openai.com/v1/chat/completions", content);
             if (!res.IsSuccessStatusCode)
-                throw new Exception($"OpenAI APIエラー: {res.StatusCode}");
+            {
+                var err = await res.Content.ReadAsStringAsync();
+                throw new Exception($"OpenAI APIエラー: {res.StatusCode}\n{err}");
+            }
             var json = await res.Content.ReadAsStringAsync();
             using var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
